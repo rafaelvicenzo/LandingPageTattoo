@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saturno Tattoo — Arte na Pele</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Syne:wght@400;500;600;700;800&family=Space+Mono:ital@0;1&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0804;
+      --bg2: #110f0a;
+      --bg3: #181410;
+      --gold: #c9a84c;
+      --gold2: #e8c97a;
+      --gold-dim: #7a6330;
+      --cream: #f0e6d0;
+      --cream-dim: #a89880;
+      --text: #e8dcc8;
+      --text-dim: #6e6050;
+      --ring: #c9a84c22;
+      --accent: #8b5e2a;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    .cursor {
+      position: fixed;
+      width: 8px; height: 8px;
+      background: var(--gold);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s ease, width 0.3s, height 0.3s, background 0.3s;
+      mix-blend-mode: difference;
+    }
+    .cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.15s ease, width 0.4s, height 0.4s, opacity 0.4s;
+      opacity: 0.5;
+    }
+    body:has(a:hover) .cursor, body:has(button:hover) .cursor { width: 16px; height: 16px; }
+    body:has(a:hover) .cursor-ring, body:has(button:hover) .cursor-ring { width: 60px; height: 60px; opacity: 0.2; }
+
+    /* Noise texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.4;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.5rem 3rem;
+      mix-blend-mode: normal;
+    }
+    nav::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, var(--bg) 0%, transparent 100%);
+      z-index: -1;
+    }
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      font-weight: 300;
+      letter-spacing: 0.25em;
+      color: var(--gold);
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--cream-dim);
+      text-decoration: none;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+    .nav-links a:hover { color: var(--gold2); }
+    .nav-cta {
+      background: transparent;
+      border: 1px solid var(--gold-dim);
+      color: var(--gold);
+      font-family: 'Syne', sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 0.6rem 1.4rem;
+      cursor: none;
+      transition: all 0.3s;
+      text-decoration: none;
+    }
+    .nav-cta:hover { background: var(--gold); color: var(--bg); }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 6rem 2rem 4rem;
+    }
+
+    /* Saturn ring SVG background */
+    .saturn-bg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .saturn-ring-svg {
+      width: 80vmax;
+      height: 80vmax;
+      opacity: 0.12;
+      animation: rotate-slow 80s linear infinite;
+    }
+    @keyframes rotate-slow { to { transform: rotate(360deg); } }
+
+    .hero-eyebrow {
+      font-size: 0.65rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      opacity: 0;
+      animation: fade-up 1s 0.3s forwards;
+    }
+    .hero-eyebrow::before, .hero-eyebrow::after {
+      content: '';
+      width: 40px;
+      height: 1px;
+      background: var(--gold-dim);
+    }
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(4rem, 14vw, 11rem);
+      font-weight: 300;
+      line-height: 0.9;
+      text-align: center;
+      color: var(--cream);
+      letter-spacing: -0.02em;
+      opacity: 0;
+      animation: fade-up 1.2s 0.5s forwards;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--gold2);
+      display: block;
+    }
+    .hero-subtitle {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-top: 2.5rem;
+      text-align: center;
+      max-width: 380px;
+      line-height: 1.8;
+      opacity: 0;
+      animation: fade-up 1s 0.8s forwards;
+    }
+    .hero-scroll {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0;
+      animation: fade-up 1s 1.2s forwards;
+    }
+    .hero-scroll span {
+      font-size: 0.55rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+    .scroll-line {
+      width: 1px;
+      height: 50px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: scroll-pulse 2s ease-in-out infinite;
+    }
+    @keyframes scroll-pulse {
+      0%, 100% { opacity: 0.3; transform: scaleY(1); }
+      50% { opacity: 1; transform: scaleY(1.2); }
+    }
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* MARQUEE */
+    .marquee-wrap {
+      overflow: hidden;
+      border-top: 1px solid #2a201500;
+      border-bottom: 1px solid #c9a84c18;
+      padding: 1.2rem 0;
+      background: var(--bg2);
+    }
+    .marquee-track {
+      display: flex;
+      gap: 0;
+      white-space: nowrap;
+      animation: marquee 25s linear infinite;
+    }
+    .marquee-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 2rem;
+      padding: 0 2rem;
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+    .marquee-dot {
+      width: 4px; height: 4px;
+      background: var(--gold);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* SECTION BASE */
+    section { position: relative; }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.5rem;
+    }
+    .section-label::before {
+      content: '';
+      width: 2rem;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    /* SOBRE */
+    .about {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 80vh;
+    }
+    .about-visual {
+      position: relative;
+      background: var(--bg2);
+      overflow: hidden;
+    }
+    .about-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: grayscale(0.3) contrast(1.1);
+      transition: transform 8s ease;
+    }
+    .about-visual:hover .about-img { transform: scale(1.05); }
+    .about-img-placeholder {
+      width: 100%;
+      height: 100%;
+      min-height: 500px;
+      background: var(--bg2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .placeholder-text {
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      text-align: center;
+      padding: 1rem;
+    }
+    /* Decorative ring on image */
+    .about-visual::after {
+      content: '';
+      position: absolute;
+      bottom: -60px; right: -60px;
+      width: 220px; height: 220px;
+      border: 1px solid var(--gold-dim);
+      border-radius: 50%;
+      opacity: 0.3;
+    }
+    .about-content {
+      padding: 6rem 5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: var(--bg);
+    }
+    .about-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.5rem, 4vw, 3.8rem);
+      font-weight: 300;
+      line-height: 1.15;
+      color: var(--cream);
+      margin-bottom: 2rem;
+    }
+    .about-heading em { font-style: italic; color: var(--gold2); }
+    .about-body {
+      font-size: 0.85rem;
+      line-height: 1.9;
+      color: var(--cream-dim);
+      max-width: 480px;
+      margin-bottom: 2.5rem;
+    }
+    .about-stats {
+      display: flex;
+      gap: 3rem;
+      border-top: 1px solid var(--bg3);
+      padding-top: 2rem;
+    }
+    .stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.8rem;
+      font-weight: 300;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-top: 0.3rem;
+    }
+
+    /* GALLERY */
+    .gallery-section {
+      padding: 6rem 3rem;
+      background: var(--bg2);
+    }
+    .gallery-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 3rem;
+      padding: 0 0.5rem;
+    }
+    .gallery-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 300;
+      color: var(--cream);
+      line-height: 1;
+    }
+    .gallery-heading em { font-style: italic; color: var(--gold2); }
+    .gallery-link {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--gold-dim);
+      padding-bottom: 0.2rem;
+      transition: gap 0.3s, color 0.3s;
+    }
+    .gallery-link:hover { gap: 1rem; color: var(--gold2); }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      grid-template-rows: auto;
+      gap: 12px;
+    }
+    .g-item {
+      overflow: hidden;
+      position: relative;
+      background: var(--bg3);
+      cursor: none;
+    }
+    .g-item::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 50%);
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+    .g-item:hover::after { opacity: 1; }
+    .g-item img, .g-item .g-placeholder {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .g-item:hover img, .g-item:hover .g-placeholder { transform: scale(1.06); }
+    .g-placeholder {
+      min-height: 100%;
+      background: var(--bg3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-dim);
+      font-size: 0.55rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      text-align: center;
+      padding: 1rem;
+      border: 1px dashed #2a2016;
+    }
+    /* Grid layout */
+    .g-1 { grid-column: span 5; grid-row: span 2; aspect-ratio: unset; height: 480px; }
+    .g-2 { grid-column: span 4; height: 230px; }
+    .g-3 { grid-column: span 3; height: 230px; }
+    .g-4 { grid-column: span 4; height: 230px; }
+    .g-5 { grid-column: span 3; height: 230px; }
+    .g-6 { grid-column: span 4; grid-row: span 2; height: 472px; }
+    .g-7 { grid-column: span 4; height: 230px; }
+    .g-8 { grid-column: span 4; height: 230px; }
+
+    /* ESTILOS */
+    .styles-section {
+      padding: 8rem 5rem;
+      background: var(--bg);
+    }
+    .styles-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 300;
+      color: var(--cream);
+      text-align: center;
+      line-height: 1;
+      margin-bottom: 1rem;
+    }
+    .styles-sub {
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 5rem;
+    }
+    .styles-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--bg3);
+      border: 1px solid var(--bg3);
+    }
+    .style-card {
+      background: var(--bg2);
+      padding: 3rem 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.4s;
+      cursor: none;
+    }
+    .style-card::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 100%;
+      height: 2px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transition: transform 0.4s;
+    }
+    .style-card:hover { background: var(--bg3); }
+    .style-card:hover::before { transform: scaleX(1); }
+    .style-num {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--gold-dim);
+      letter-spacing: 0.1em;
+      margin-bottom: 2rem;
+    }
+    .style-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem;
+      font-weight: 300;
+      color: var(--cream);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+    .style-desc {
+      font-size: 0.75rem;
+      color: var(--cream-dim);
+      line-height: 1.8;
+    }
+    .style-arrow {
+      position: absolute;
+      bottom: 2rem; right: 2rem;
+      color: var(--gold);
+      font-size: 1.5rem;
+      opacity: 0;
+      transition: opacity 0.3s, transform 0.3s;
+      transform: translate(-4px, 4px);
+    }
+    .style-card:hover .style-arrow { opacity: 1; transform: translate(0, 0); }
+
+    /* PROCESS */
+    .process-section {
+      padding: 8rem 5rem;
+      background: var(--bg2);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8rem;
+      align-items: center;
+    }
+    .process-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.5rem, 4vw, 3.8rem);
+      font-weight: 300;
+      color: var(--cream);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+    .process-heading em { font-style: italic; color: var(--gold2); }
+    .process-intro {
+      font-size: 0.8rem;
+      color: var(--cream-dim);
+      line-height: 1.9;
+      margin-bottom: 2.5rem;
+    }
+    .process-cta {
+      display: inline-block;
+      background: var(--gold);
+      color: var(--bg);
+      font-family: 'Syne', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 1rem 2.5rem;
+      text-decoration: none;
+      transition: all 0.3s;
+    }
+    .process-cta:hover { background: var(--gold2); transform: translateY(-2px); }
+    .steps { display: flex; flex-direction: column; gap: 0; }
+    .step {
+      display: grid;
+      grid-template-columns: 3rem 1fr;
+      gap: 1.5rem;
+      padding: 2rem 0;
+      border-bottom: 1px solid var(--bg3);
+      position: relative;
+      align-items: start;
+    }
+    .step:first-child { border-top: 1px solid var(--bg3); }
+    .step-num {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--gold);
+      padding-top: 0.2rem;
+    }
+    .step-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      font-weight: 400;
+      color: var(--cream);
+      margin-bottom: 0.5rem;
+    }
+    .step-desc {
+      font-size: 0.75rem;
+      color: var(--cream-dim);
+      line-height: 1.8;
+    }
+
+    /* TESTIMONIALS */
+    .testimonials-section {
+      padding: 8rem 5rem;
+      background: var(--bg);
+    }
+    .testimonials-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: 300;
+      color: var(--cream);
+      text-align: center;
+      margin-bottom: 4rem;
+    }
+    .testimonials-heading em { font-style: italic; color: var(--gold2); }
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+    .testimonial-card {
+      border: 1px solid #1e1810;
+      padding: 2.5rem;
+      position: relative;
+      transition: border-color 0.3s;
+    }
+    .testimonial-card:hover { border-color: var(--gold-dim); }
+    .testimonial-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3rem;
+      color: var(--gold);
+      line-height: 0.5;
+      margin-bottom: 1rem;
+      display: block;
+    }
+    .testimonial-text {
+      font-size: 0.85rem;
+      color: var(--cream-dim);
+      line-height: 1.8;
+      margin-bottom: 2rem;
+      font-style: italic;
+    }
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .author-avatar {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: var(--bg3);
+      border: 1px solid var(--gold-dim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      color: var(--gold);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .author-name {
+      font-size: 0.8rem;
+      color: var(--cream);
+      font-weight: 500;
+    }
+    .author-label {
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+    }
+    .stars { color: var(--gold); font-size: 0.7rem; margin-bottom: 1rem; }
+
+    /* BOOKING */
+    .booking-section {
+      padding: 8rem 5rem;
+      background: var(--bg2);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: start;
+    }
+    .booking-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.5rem, 4vw, 3.8rem);
+      font-weight: 300;
+      color: var(--cream);
+      line-height: 1.1;
+      margin-bottom: 1.5rem;
+    }
+    .booking-heading em { font-style: italic; color: var(--gold2); }
+    .booking-desc {
+      font-size: 0.8rem;
+      color: var(--cream-dim);
+      line-height: 1.9;
+      margin-bottom: 2rem;
+    }
+    .contact-info { display: flex; flex-direction: column; gap: 1rem; }
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 0;
+      border-bottom: 1px solid #1a140d;
+      font-size: 0.8rem;
+      color: var(--cream-dim);
+    }
+    .contact-icon {
+      width: 32px; height: 32px;
+      border: 1px solid var(--gold-dim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    .contact-item a { color: var(--gold); text-decoration: none; }
+    .contact-item a:hover { color: var(--gold2); }
+
+    /* FORM */
+    .form-field {
+      margin-bottom: 1.5rem;
+    }
+    .form-label {
+      display: block;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 0.5rem;
+    }
+    .form-input, .form-textarea, .form-select {
+      width: 100%;
+      background: var(--bg3);
+      border: 1px solid #1e1810;
+      color: var(--cream);
+      font-family: 'Syne', sans-serif;
+      font-size: 0.85rem;
+      padding: 0.9rem 1.2rem;
+      outline: none;
+      transition: border-color 0.3s;
+      -webkit-appearance: none;
+    }
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+      border-color: var(--gold-dim);
+    }
+    .form-input::placeholder, .form-textarea::placeholder { color: var(--text-dim); }
+    .form-textarea { min-height: 120px; resize: vertical; }
+    .form-select { cursor: none; background-image: none; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-submit {
+      width: 100%;
+      background: var(--gold);
+      color: var(--bg);
+      border: none;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      padding: 1.1rem;
+      cursor: none;
+      transition: background 0.3s, transform 0.2s;
+    }
+    .form-submit:hover { background: var(--gold2); transform: translateY(-2px); }
+    .form-submit:active { transform: translateY(0); }
+
+    /* FOOTER */
+    footer {
+      background: var(--bg);
+      border-top: 1px solid #1a140d;
+      padding: 4rem 5rem 2.5rem;
+    }
+    .footer-top {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 4rem;
+      margin-bottom: 4rem;
+    }
+    .footer-brand-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-weight: 300;
+      color: var(--gold);
+      letter-spacing: 0.1em;
+      margin-bottom: 1rem;
+    }
+    .footer-brand-desc {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      line-height: 1.8;
+      max-width: 280px;
+    }
+    .footer-col-title {
+      font-size: 0.6rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.5rem;
+    }
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: 0.8rem; }
+    .footer-links a {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .footer-links a:hover { color: var(--cream); }
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #1a140d;
+      padding-top: 2rem;
+    }
+    .footer-copy {
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+    }
+    .footer-social {
+      display: flex;
+      gap: 1.5rem;
+    }
+    .footer-social a {
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .footer-social a:hover { color: var(--gold); }
+
+    /* REVEAL ANIMATION */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* HAMBURGER MOBILE */
+    .nav-hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: none;
+      background: none;
+      border: none;
+      padding: 0.5rem;
+    }
+    .nav-hamburger span {
+      width: 24px; height: 1px;
+      background: var(--gold);
+      display: block;
+      transition: transform 0.3s;
+    }
+
+    /* MODAL OVERLAY */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 800;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: var(--bg2);
+      border: 1px solid var(--gold-dim);
+      max-width: 500px;
+      width: 90%;
+      padding: 3rem;
+      position: relative;
+    }
+    .modal-close {
+      position: absolute;
+      top: 1rem; right: 1rem;
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      font-size: 1.5rem;
+      cursor: none;
+      transition: color 0.3s;
+    }
+    .modal-close:hover { color: var(--gold); }
+    .modal-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-weight: 300;
+      color: var(--cream);
+      margin-bottom: 0.5rem;
+    }
+    .modal-sub { font-size: 0.75rem; color: var(--text-dim); margin-bottom: 2rem; }
+    .success-msg {
+      display: none;
+      text-align: center;
+      padding: 2rem;
+    }
+    .success-msg .check {
+      font-size: 3rem;
+      color: var(--gold);
+      display: block;
+      margin-bottom: 1rem;
+    }
+    .success-msg p { color: var(--cream-dim); font-size: 0.85rem; line-height: 1.8; }
+
+    /* RESPONSIVE */
+    @media (max-width: 1024px) {
+      nav { padding: 1.5rem 2rem; }
+      .nav-links { display: none; }
+      .nav-hamburger { display: flex; }
+      .about { grid-template-columns: 1fr; }
+      .about-content { padding: 4rem 2.5rem; }
+      .process-section { grid-template-columns: 1fr; gap: 4rem; padding: 5rem 2.5rem; }
+      .booking-section { grid-template-columns: 1fr; gap: 3rem; padding: 5rem 2.5rem; }
+      .styles-grid { grid-template-columns: repeat(2, 1fr); }
+      .testimonials-grid { grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: 1fr 1fr; gap: 2rem; }
+      .gallery-section { padding: 4rem 1.5rem; }
+      .gallery-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .g-1, .g-2, .g-3, .g-4, .g-5, .g-6, .g-7, .g-8 {
+        grid-column: span 1;
+        grid-row: span 1;
+        height: 220px;
+      }
+      .styles-section { padding: 5rem 2.5rem; }
+      .testimonials-section { padding: 5rem 2.5rem; }
+      footer { padding: 3rem 2.5rem 2rem; }
+    }
+
+    @media (max-width: 600px) {
+      .hero-title { font-size: clamp(3rem, 18vw, 5rem); }
+      .styles-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; gap: 1rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom cursor -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursor-ring"></div>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-logo">Saturno Tattoo</a>
+    <ul class="nav-links">
+      <li><a href="#sobre">Sobre</a></li>
+      <li><a href="#portfolio">Portfólio</a></li>
+      <li><a href="#estilos">Estilos</a></li>
+      <li><a href="#contato">Contato</a></li>
+    </ul>
+    <a href="#contato" class="nav-cta">Agendar</a>
+    <button class="nav-hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="saturn-bg">
+      <svg class="saturn-ring-svg" viewBox="0 0 600 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="300" cy="300" rx="220" ry="220" stroke="#c9a84c" stroke-width="0.5"/>
+        <ellipse cx="300" cy="300" rx="260" ry="100" stroke="#c9a84c" stroke-width="1" stroke-dasharray="4 6"/>
+        <ellipse cx="300" cy="300" rx="285" ry="115" stroke="#c9a84c" stroke-width="0.5"/>
+        <ellipse cx="300" cy="300" rx="180" ry="180" stroke="#c9a84c" stroke-width="0.3" stroke-dasharray="2 8"/>
+        <ellipse cx="300" cy="300" rx="240" ry="88" stroke="#c9a84c" stroke-width="0.8"/>
+        <ellipse cx="300" cy="300" rx="130" ry="130" stroke="#c9a84c" stroke-width="0.3"/>
+        <line x1="300" y1="0" x2="300" y2="600" stroke="#c9a84c" stroke-width="0.2" opacity="0.4"/>
+        <line x1="0" y1="300" x2="600" y2="300" stroke="#c9a84c" stroke-width="0.2" opacity="0.4"/>
+        <line x1="80" y1="80" x2="520" y2="520" stroke="#c9a84c" stroke-width="0.2" opacity="0.3"/>
+        <line x1="520" y1="80" x2="80" y2="520" stroke="#c9a84c" stroke-width="0.2" opacity="0.3"/>
+      </svg>
+    </div>
+
+    <p class="hero-eyebrow">Belo Horizonte, MG</p>
+    <h1 class="hero-title">
+      Saturno<br />
+      <em>Tattoo</em>
+    </h1>
+    <p class="hero-subtitle">Arte permanente concebida com intenção, executada com precisão — marcas que narram histórias únicas.</p>
+
+    <div class="hero-scroll">
+      <div class="scroll-line"></div>
+      <span>Rolar</span>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-wrap">
+    <div class="marquee-track" id="marquee-track">
+      <!-- items duplicated by JS -->
+    </div>
+  </div>
+
+  <!-- SOBRE -->
+  <section class="about" id="sobre">
+    <div class="about-visual">
+      <!-- Substitua por: <img src="images/studio.jpg" alt="Estúdio Saturno Tattoo" class="about-img" /> -->
+      <div class="about-img-placeholder">
+        <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="24" stroke="#c9a84c" stroke-width="0.8" opacity="0.4"/>
+          <ellipse cx="32" cy="32" rx="32" ry="12" stroke="#c9a84c" stroke-width="0.8" opacity="0.4"/>
+          <circle cx="32" cy="32" r="6" fill="#c9a84c" opacity="0.2"/>
+        </svg>
+        <img src="src/estudio.png" alt="Estúdio Saturno Tattoo" class="about-img" />
+      </div>
+    </div>
+    <div class="about-content reveal">
+      <p class="section-label">Nossa história</p>
+      <h2 class="about-heading">Arte que transcende<br /><em>o efêmero</em></h2>
+      <p class="about-body">
+        O Saturno Tattoo nasceu da obsessão com a arte e o compromisso com a excelência. Cada traço carregamos com responsabilidade — afinal, tatuar é deixar uma marca permanente na história de alguém.<br /><br />
+        Com ambiente acolhedor, materiais de primeira linha e total dedicação ao seu projeto, transformamos suas ideias em obras de arte únicas sobre a pele.
+      </p>
+      <div class="about-stats">
+        <div>
+          <div class="stat-num">5+</div>
+          <div class="stat-label">Anos de experiência</div>
+        </div>
+        <div>
+          <div class="stat-num">800+</div>
+          <div class="stat-label">Tatuagens realizadas</div>
+        </div>
+        <div>
+          <div class="stat-num">100%</div>
+          <div class="stat-label">Satisfação garantida</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="gallery-section" id="portfolio">
+    <div class="gallery-header reveal">
+      <div>
+        <p class="section-label">Portfólio</p>
+        <h2 class="gallery-heading">Trabalhos<br /><em>recentes</em></h2>
+      </div>
+      <a href="https://www.instagram.com/saturno_tatt00/" target="_blank" class="gallery-link">
+        Ver no Instagram →
+      </a>
+    </div>
+    <div class="gallery-grid reveal">
+      <!-- Substitua os placeholders por suas imagens reais -->
+      <div class="g-item g-1">
+        <!-- <img src="images/tattoo-1.jpg" alt="Tatuagem 1"> -->
+        <div class="g-placeholder">Foto 1<br />substitua aqui</div>
+      </div>
+      <div class="g-item g-2">
+        <div class="g-placeholder">Foto 2</div>
+      </div>
+      <div class="g-item g-3">
+        <div class="g-placeholder">Foto 3</div>
+      </div>
+      <div class="g-item g-4">
+        <div class="g-placeholder">Foto 4</div>
+      </div>
+      <div class="g-item g-5">
+        <div class="g-placeholder">Foto 5</div>
+      </div>
+      <div class="g-item g-6">
+        <div class="g-placeholder">Foto 6</div>
+      </div>
+      <div class="g-item g-7">
+        <div class="g-placeholder">Foto 7</div>
+      </div>
+      <div class="g-item g-8">
+        <div class="g-placeholder">Foto 8</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ESTILOS -->
+  <section class="styles-section" id="estilos">
+    <div class="reveal">
+      <p class="section-label" style="justify-content: center;">Especialidades</p>
+      <h2 class="styles-heading">Nossos <em style="font-style:italic;color:var(--gold2)">estilos</em></h2>
+      <p class="styles-sub">Arte adaptada à sua visão — cada estilo é uma linguagem</p>
+    </div>
+    <div class="styles-grid reveal">
+      <div class="style-card">
+        <p class="style-num">01</p>
+        <h3 class="style-name">Fine<br />Line</h3>
+        <p class="style-desc">Traços delicados e precisos que criam composições sofisticadas com detalhes mínimos de grande impacto visual.</p>
+        <span class="style-arrow">↗</span>
+      </div>
+      <div class="style-card">
+        <p class="style-num">02</p>
+        <h3 class="style-name">Black<br />Work</h3>
+        <p class="style-desc">Contrastes marcantes entre preto sólido e pele. Fortes, ousados e eternos — arte que fala sem precisar de cores.</p>
+        <span class="style-arrow">↗</span>
+      </div>
+      <div class="style-card">
+        <p class="style-num">03</p>
+        <h3 class="style-name">Realismo<br />& Retrato</h3>
+        <p class="style-desc">Fidelidade fotográfica convertida em arte permanente. Retratos, animais, natureza — o real eternizado na pele.</p>
+        <span class="style-arrow">↗</span>
+      </div>
+      <div class="style-card">
+        <p class="style-num">04</p>
+        <h3 class="style-name">Old<br />School</h3>
+        <p class="style-desc">A linguagem clássica da tatuagem com traços bold, cores vibrantes e iconografia atemporal que resiste a tendências.</p>
+        <span class="style-arrow">↗</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section class="process-section">
+    <div class="reveal">
+      <p class="section-label">Como funciona</p>
+      <h2 class="process-heading">Do conceito<br />à <em>arte final</em></h2>
+      <p class="process-intro">
+        Nosso processo é colaborativo do início ao fim. Acreditamos que a melhor tatuagem nasce do diálogo entre artista e cliente — onde sua visão encontra nossa expertise.
+      </p>
+      <a href="#contato" class="process-cta">Iniciar meu projeto</a>
+    </div>
+    <div class="steps reveal">
+      <div class="step">
+        <span class="step-num">01</span>
+        <div>
+          <h3 class="step-name">Consulta inicial</h3>
+          <p class="step-desc">Você nos conta sua ideia, referências e onde deseja fazer. Buscamos entender sua história para criar algo verdadeiramente seu.</p>
+        </div>
+      </div>
+      <div class="step">
+        <span class="step-num">02</span>
+        <div>
+          <h3 class="step-name">Criação do design</h3>
+          <p class="step-desc">Desenvolvemos o projeto exclusivo para você. Ajustes são feitos até chegarmos à versão perfeita — sem pressa.</p>
+        </div>
+      </div>
+      <div class="step">
+        <span class="step-num">03</span>
+        <div>
+          <h3 class="step-name">Sessão de tatuagem</h3>
+          <p class="step-desc">Em ambiente seguro, limpo e confortável, transformamos o design em realidade com materiais de alta qualidade.</p>
+        </div>
+      </div>
+      <div class="step">
+        <span class="step-num">04</span>
+        <div>
+          <h3 class="step-name">Cicatrização & suporte</h3>
+          <p class="step-desc">Fornecemos guia completo de cuidados pós-tatuagem e acompanhamos sua recuperação até o resultado final perfeito.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="testimonials-section">
+    <div class="reveal">
+      <p class="section-label" style="justify-content:center;">Depoimentos</p>
+      <h2 class="testimonials-heading">O que nossos clientes<br /><em>dizem</em></h2>
+    </div>
+    <div class="testimonials-grid reveal">
+      <div class="testimonial-card">
+        <div class="stars">★★★★★</div>
+        <span class="testimonial-quote">"</span>
+        <p class="testimonial-text">Minha experiência no Saturno foi incrível do começo ao fim. O artista entendeu exatamente o que eu queria e superou todas as expectativas. A tatuagem ficou simplesmente perfeita.</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">AM</div>
+          <div>
+            <div class="author-name">Ana Miranda</div>
+            <div class="author-label">Cliente · Fine Line</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="stars">★★★★★</div>
+        <span class="testimonial-quote">"</span>
+        <p class="testimonial-text">Ambiente super profissional e acolhedor. Fiz meu retrato e o resultado é impressionante — parece uma foto na minha pele. Recomendo muito a todos!</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">RF</div>
+          <div>
+            <div class="author-name">Rafael Fonseca</div>
+            <div class="author-label">Cliente · Realismo</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="stars">★★★★★</div>
+        <span class="testimonial-quote">"</span>
+        <p class="testimonial-text">Já é a terceira tatuagem que faço aqui e jamais vou para outro lugar. Confiança total no trabalho, higiene impecável e preço justo. Saturno é referência em BH.</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">LC</div>
+          <div>
+            <div class="author-name">Larissa Costa</div>
+            <div class="author-label">Cliente fiel · Black Work</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOKING / CONTATO -->
+  <section class="booking-section" id="contato">
+    <div class="reveal">
+      <p class="section-label">Vamos começar</p>
+      <h2 class="booking-heading">Agende sua<br /><em>sessão</em></h2>
+      <p class="booking-desc">
+        Pronto para eternizar sua ideia? Preencha o formulário ao lado ou entre em contato diretamente pelo Instagram ou WhatsApp. Respondemos em até 24 horas.
+      </p>
+      <div class="contact-info">
+        <div class="contact-item">
+          <div class="contact-icon">📍</div>
+          <div>Belo Horizonte, MG<br /><small style="color:var(--text-dim)">Endereço completo via DM</small></div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">📸</div>
+          <a href="https://www.instagram.com/saturno_tatt00/" target="_blank">@saturno_tatt00</a>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">💬</div>
+          <div>WhatsApp — solicite via Instagram</div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">🕐</div>
+          <div>Seg – Sáb: 10h às 19h</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <form id="contact-form" onsubmit="handleForm(event)">
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label">Nome</label>
+            <input type="text" class="form-input" placeholder="Seu nome" required />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Telefone</label>
+            <input type="tel" class="form-input" placeholder="(31) 9 9999-9999" />
+          </div>
+        </div>
+        <div class="form-field">
+          <label class="form-label">Instagram</label>
+          <input type="text" class="form-input" placeholder="@seu_perfil" />
+        </div>
+        <div class="form-field">
+          <label class="form-label">Estilo desejado</label>
+          <select class="form-select form-input">
+            <option value="" disabled selected>Selecione um estilo</option>
+            <option>Fine Line</option>
+            <option>Black Work</option>
+            <option>Realismo & Retrato</option>
+            <option>Old School</option>
+            <option>Outro / Não sei ainda</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label">Região do corpo</label>
+          <input type="text" class="form-input" placeholder="Ex: Antebraço, costela, pescoço..." />
+        </div>
+        <div class="form-field">
+          <label class="form-label">Conte sua ideia</label>
+          <textarea class="form-textarea" placeholder="Descreva sua tatuagem — referências, tamanho aproximado, significado..."></textarea>
+        </div>
+        <button type="submit" class="form-submit">Enviar solicitação →</button>
+      </form>
+      <div class="success-msg" id="success-msg">
+        <span class="check">✦</span>
+        <p><strong style="color:var(--gold);display:block;font-size:1.1rem;margin-bottom:0.5rem;">Mensagem enviada!</strong>
+        Entraremos em contato via Instagram ou WhatsApp em breve. Obrigado pela confiança no Saturno Tattoo.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-top">
+      <div>
+        <div class="footer-brand-name">Saturno Tattoo</div>
+        <p class="footer-brand-desc">Arte permanente concebida com intenção, executada com precisão. Belo Horizonte, MG.</p>
+      </div>
+      <div>
+        <p class="footer-col-title">Navegação</p>
+        <ul class="footer-links">
+          <li><a href="#sobre">Sobre</a></li>
+          <li><a href="#portfolio">Portfólio</a></li>
+          <li><a href="#estilos">Estilos</a></li>
+          <li><a href="#contato">Contato</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-col-title">Estilos</p>
+        <ul class="footer-links">
+          <li><a href="#estilos">Fine Line</a></li>
+          <li><a href="#estilos">Black Work</a></li>
+          <li><a href="#estilos">Realismo</a></li>
+          <li><a href="#estilos">Old School</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-col-title">Redes</p>
+        <ul class="footer-links">
+          <li><a href="https://www.instagram.com/saturno_tatt00/" target="_blank">Instagram</a></li>
+          <li><a href="#contato">WhatsApp</a></li>
+          <li><a href="#contato">Agendamento</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2025 Saturno Tattoo · Belo Horizonte, MG</p>
+      <div class="footer-social">
+        <a href="https://www.instagram.com/saturno_tatt00/" target="_blank">Instagram</a>
+        <a href="#contato">WhatsApp</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursor-ring');
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top = e.clientY + 'px';
+      ring.style.left = e.clientX + 'px';
+      ring.style.top = e.clientY + 'px';
+    });
+
+    // Marquee content
+    const marqueeItems = [
+      'Fine Line', 'Black Work', 'Realismo', 'Old School',
+      'Belo Horizonte', 'Arte Permanente', 'Saturno Tattoo',
+      'Consulta Gratuita', 'Projetos Exclusivos', 'Higiene Total'
+    ];
+    const track = document.getElementById('marquee-track');
+    let html = '';
+    for (let i = 0; i < 3; i++) {
+      marqueeItems.forEach(item => {
+        html += `<span class="marquee-item"><span class="marquee-dot"></span>${item}</span>`;
+      });
+    }
+    track.innerHTML = html;
+
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(el => observer.observe(el));
+
+    // Nav scroll effect
+    window.addEventListener('scroll', () => {
+      const nav = document.querySelector('nav');
+      if (window.scrollY > 50) {
+        nav.style.background = 'rgba(10,8,4,0.95)';
+        nav.style.backdropFilter = 'blur(12px)';
+      } else {
+        nav.style.background = '';
+        nav.style.backdropFilter = '';
+      }
+    });
+
+    // Form submit
+    function handleForm(e) {
+      e.preventDefault();
+      document.getElementById('contact-form').style.display = 'none';
+      document.getElementById('success-msg').style.display = 'block';
+    }
+
+    // Smooth scroll for nav links
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
